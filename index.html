@@ -126,20 +126,27 @@
 
     .wax-seal {
       position: absolute;
-      top: 76px;
-      width: 44px;
-      height: 44px;
-      background-color: #ff7b00;
-      border: 2px solid #fff;
+      top: 72px;
+      width: 50px;
+      height: 50px;
+      background-color: #fff9db;
+      border: 2.5px solid #ff7b00;
       border-radius: 50%;
       z-index: 4;
       display: flex;
       justify-content: center;
       align-items: center;
-      color: #fff;
-      font-size: 18px;
+      overflow: hidden;
       box-shadow: 0 4px 10px rgba(255, 123, 0, 0.35);
       transition: opacity 0.3s ease;
+    }
+
+    .wax-seal img {
+      width: 210%;
+      height: 210%;
+      object-fit: cover;
+      transform: translate(-1px, -16px); 
+      display: block;
     }
 
     .tap-guide {
@@ -434,7 +441,7 @@
     .card-footer {
       text-align: center;
       padding: 14px 18px 20px;
-      font-size: 11.5px;
+      font-size: 10.5px;
       color: #5c7a84;
       line-height: 1.6;
       word-break: keep-all;
@@ -468,7 +475,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 25, 32, 0.92);
+      background: rgba(18, 28, 36, 0.88);
       z-index: 1000;
       flex-direction: column;
       justify-content: center;
@@ -564,70 +571,70 @@
     }
 
     /* =========================================
-       🎨 CSS 커스텀 부스 안내지도 스타일 (원본 평면도 비율 일치)
+       🎨 2026 파스텔 톤 CSS 부스 안내지도 스타일
        ========================================= */
     .css-map-card {
       width: 100%;
       max-width: 420px;
-      background: #f8fbfc;
-      border: 3px solid #72a9b8;
-      border-radius: 18px;
+      background: #fdfbf7;
+      border: 3px solid #9abec7;
+      border-radius: 20px;
       padding: 12px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-      max-height: 84vh;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+      max-height: 85vh;
       overflow-y: auto;
     }
 
-    /* 상단 범례 */
+    /* 상단 범례 (부스 / 식사 / 안내데스크) */
     .map-legend {
       display: flex;
       justify-content: center;
-      gap: 10px;
+      gap: 12px;
       margin-bottom: 10px;
       font-size: 11px;
       font-weight: 700;
-      color: #3a5a64;
+      color: #546970;
       flex-wrap: wrap;
     }
     .legend-item {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
     }
     .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 3px;
+      width: 11px;
+      height: 11px;
+      border-radius: 4px;
       display: inline-block;
     }
-    .dot-pink { background: #ffd8d6; border: 1px solid #e5989b; }
-    .dot-blue { background: #cbe8f6; border: 1px solid #6ba4bd; }
-    .dot-green { background: #d8f3dc; border: 1px solid #74c69d; }
+    .dot-booth { background: #fde2e4; border: 1.5px solid #e8a5ab; }
+    .dot-meal  { background: #d8eff7; border: 1.5px solid #8ec6db; }
+    .dot-info  { background: #e2ece9; border: 1.5px solid #95b8ad; }
 
-    /* 평면도 본체 (복도 여백 포함) */
+    /* 평면도 본체 */
     .floor-plan {
-      background: #f3f7f9; /* 복도 바닥 색 */
-      border: 2px solid #9ec6d1;
-      border-radius: 12px;
+      background: #f4f6f7;
+      border: 2px solid #b5cdd4;
+      border-radius: 14px;
       padding: 8px;
       display: flex;
       flex-direction: column;
-      gap: 12px; /* 윗줄과 아랫줄 사이 넓은 가로 복도 */
+      gap: 10px;
     }
 
-    /* 1층(상단): 이룸홀 + 중앙 승강기/화장실 + 우측 여백 */
+    /* 1층(상단): 이룸홀 + [승강기 | 통로 | 화장실] + 우측 공간 */
     .fp-top-row {
       display: grid;
-      grid-template-columns: 1.35fr 1.45fr 0.75fr;
-      gap: 8px;
+      grid-template-columns: 1.25fr 1.55fr 0.95fr;
+      gap: 7px;
       align-items: stretch;
     }
 
     /* 이룸홀 박스 */
     .zone-irum {
-      background: #fff0ef;
-      border: 2px solid #e5989b;
-      border-radius: 10px;
+      background: #fff3f4;
+      border: 2px solid #e8a5ab;
+      border-radius: 11px;
       padding: 7px;
       display: flex;
       flex-direction: column;
@@ -635,9 +642,9 @@
     }
     .zone-title-pink {
       text-align: center;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
-      color: #9d3b42;
+      color: #9c4a52;
       margin: 5px 0;
     }
     .irum-booths {
@@ -646,121 +653,183 @@
       gap: 5px;
     }
     .booth-chip {
-      background: #ffffff;
-      border: 1.5px solid #e5989b;
-      border-radius: 6px;
+      background: #fde2e4;
+      border: 1.5px solid #e8a5ab;
+      border-radius: 7px;
       padding: 5px 2px;
       font-size: 10px;
       font-weight: 700;
-      color: #4a2528;
+      color: #5e2c31;
       text-align: center;
       line-height: 1.25;
       cursor: pointer;
-      transition: transform 0.12s ease, background 0.12s ease;
+      transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
       word-break: keep-all;
     }
     .booth-chip:active, .booth-chip.selected {
       transform: scale(0.96);
-      background: #ffd8d6;
-      border-color: #b5444c;
+      background: #f9c5ca;
+      border-color: #c25964;
     }
 
-    /* 중앙 상단 코어 (엘리베이터, 화장실, 비상구) */
-    .zone-core {
+    /* 중앙 코어: 좌측 승강기 / 가운데 빈 복도 / 우측 화장실 */
+    .zone-core-split {
+      background: #f4f6f7;
+      border: 1.5px dashed #c4d3d9;
+      border-radius: 11px;
+      padding: 5px;
+      display: grid;
+      grid-template-columns: 1fr 12px 1.1fr;
+      align-items: stretch;
+      position: relative;
+    }
+
+    /* 좌측 코어: 승강기 3대 + 비상구 */
+    .core-left-elev {
       background: #ffffff;
-      border: 1.5px solid #c5d6de;
-      border-radius: 10px;
-      padding: 7px;
+      border: 1.5px solid #c9d7dd;
+      border-radius: 8px;
+      padding: 5px 4px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      font-size: 10.5px;
-      color: #526d7a;
-    }
-    .facility-row {
-      display: flex;
-      justify-content: space-around;
       align-items: center;
-      background: #f6f9fb;
-      border: 1px solid #dce6eb;
-      border-radius: 6px;
-      padding: 5px 4px;
-      font-weight: 600;
+      gap: 4px;
     }
+    .elev-stack {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .elev-unit {
+      background: #f0f4f7;
+      border: 1px solid #cbd7de;
+      border-radius: 4px;
+      padding: 2px 0;
+      text-align: center;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #4f6670;
+    }
+
+    /* 가운데 빈 복도 여백 (텍스트/화살표 제거) */
+    .core-hallway {
+      width: 100%;
+    }
+
+    /* 우측 코어: 복도 꺾어 들어가는 화장실 구역 */
+    .core-right-restroom {
+      background: #ffffff;
+      border: 1.5px solid #c9d7dd;
+      border-radius: 8px;
+      padding: 5px 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+    }
+    .core-right-restroom::before {
+      content: '';
+      position: absolute;
+      left: -3px;
+      top: 10px;
+      width: 4px;
+      height: 16px;
+      background: #f4f6f7;
+    }
+    .restroom-box {
+      width: 100%;
+      background: #eef3f8;
+      border: 1px solid #c6d4e3;
+      border-radius: 6px;
+      padding: 6px 2px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #485b70;
+      line-height: 1.3;
+    }
+
     .exit-badge {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 2px;
-      background: #e6f6ec;
-      color: #1b7a43;
-      border: 1px solid #8fd1a8;
-      padding: 2px 5px;
+      background: #e6f4ec;
+      color: #2d754e;
+      border: 1px solid #a3d4b8;
+      padding: 2px 4px;
       border-radius: 5px;
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 700;
+      width: 100%;
     }
 
-    /* 우측 상단 보조 공간 */
+    /* 우측 상단 보조 공간 (하단 화과자·머핀 폭과 동일하게 맞춤) */
     .zone-top-right {
       background: #ffffff;
-      border: 1.5px solid #c5d6de;
+      border: 1.5px solid #c9d7dd;
       border-radius: 10px;
     }
 
-    /* 2층(중단) & 3층(하단) 통합 그리드: 원본 평면도와 동일한 3열 비율 */
+    /* 2층(중단) & 3층(하단) 통합 그리드: 우측 열 폭을 승강기 앞 복도와 일정하게 맞춤 */
     .fp-lower-grid {
       display: grid;
-      grid-template-columns: 1.15fr 1.65fr 0.75fr;
-      gap: 8px;
+      grid-template-columns: 1.15fr 1.65fr 0.95fr;
+      gap: 7px;
       align-items: stretch;
     }
 
-    /* 좌측 큰 구역 (기존 도면 좌측 하단 공간과 동일 크기) */
+    /* 좌측 큰 구역 */
     .zone-left-block {
       background: #ffffff;
-      border: 1.5px solid #c5d6de;
-      border-radius: 10px;
-      min-height: 185px;
+      border: 1.5px solid #c9d7dd;
+      border-radius: 11px;
+      min-height: 165px;
     }
 
-    /* 중앙 열: 위쪽은 뻥 뚫린 공간(아트리움), 아래쪽은 케이터링·스냅·점괘·라운지 */
+    /* 중앙 열: 위쪽 뻥 뚫린 공간(아트리움) + 아래쪽 케이터링·스냅·점괘·라운지 */
     .zone-center-col {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
-    /* 가운데 뻥 뚫린 공간 (아트리움 보이드 - 글씨 없음) */
+    /* 가운데 뻥 뚫린 공간 (크기 축소) */
     .atrium-void {
       flex: 1;
-      min-height: 115px;
-      background: #e7eef2;
-      border: 1.5px solid #b8cbd4;
-      border-radius: 10px;
-      box-shadow: inset 0 3px 8px rgba(43, 89, 104, 0.1);
+      min-height: 82px;
+      background: #e9eef0;
+      border: 1.5px solid #c2cfd4;
+      border-radius: 11px;
+      box-shadow: inset 0 3px 8px rgba(60, 85, 95, 0.08);
     }
 
-    /* 중앙 하단: 케이터링·스냅·점괘 + 라운지 */
+    /* 중앙 하단: 케이터링(식사) + 청년스냅/청년점괘(부스) + 라운지 */
     .zone-lounge-group {
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
-    .blue-booths-grid {
+    .bottom-booths-grid {
       display: grid;
       grid-template-columns: 1.3fr 1fr 1fr;
       gap: 4px;
     }
-    .booth-blue {
-      background: #e1f3fc;
-      border: 2px solid #6ba4bd;
+
+    /* 식사 구역 (케이터링 단독) */
+    .zone-meal {
+      background: #d8eff7;
+      border: 2px solid #8ec6db;
       border-radius: 8px;
       padding: 8px 2px;
       text-align: center;
       font-size: 11px;
       font-weight: 800;
-      color: #1f546b;
+      color: #24576b;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -769,14 +838,40 @@
       transition: transform 0.12s ease, background 0.12s ease;
       word-break: keep-all;
     }
-    .booth-blue:active, .booth-blue.selected {
+    .zone-meal:active, .zone-meal.selected {
       transform: scale(0.96);
-      background: #bce4f7;
-      border-color: #297799;
+      background: #bce2f0;
+      border-color: #4692b0;
     }
+
+    /* 체험 부스 (청년 스냅, 청년 점괘) */
+    .booth-program-bottom {
+      background: #fde2e4;
+      border: 2px solid #e8a5ab;
+      border-radius: 8px;
+      padding: 8px 2px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #5e2c31;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.25;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease;
+      word-break: keep-all;
+    }
+    .booth-program-bottom:active, .booth-program-bottom.selected {
+      transform: scale(0.96);
+      background: #f9c5ca;
+      border-color: #c25964;
+    }
+
+    /* 라운지 박스 */
     .lounge-box {
-      background: #fffdf5;
-      border: 2px solid #f4c95d;
+      background: #fef9e7;
+      border: 2px solid #eed284;
       border-radius: 10px;
       padding: 8px 6px;
       text-align: center;
@@ -784,32 +879,32 @@
     .lounge-sub {
       font-size: 9.5px;
       font-weight: 700;
-      color: #d9822b;
+      color: #b58428;
       margin-bottom: 2px;
     }
     .lounge-title {
       font-size: 12px;
       font-weight: 800;
-      color: #3d2c1d;
+      color: #4a3b22;
       word-break: keep-all;
     }
 
-    /* 우측 열: 위쪽은 크리스마스 머핀/화과자, 아래쪽은 인포메이션 */
+    /* 우측 열: 크리스마스 화과자·머핀 + 승강기/비상구 + 인포 */
     .zone-right-col {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
     .booth-baking {
-      background: #fff0ef;
-      border: 2px solid #e5989b;
+      background: #fde2e4;
+      border: 2px solid #e8a5ab;
       border-radius: 9px;
-      padding: 12px 3px;
+      padding: 10px 4px;
       text-align: center;
       font-size: 10.5px;
       font-weight: 800;
-      color: #9d3b42;
+      color: #5e2c31;
       line-height: 1.3;
       cursor: pointer;
       transition: transform 0.12s ease, background 0.12s ease;
@@ -817,62 +912,63 @@
     }
     .booth-baking:active, .booth-baking.selected {
       transform: scale(0.96);
-      background: #ffd8d6;
-      border-color: #b5444c;
+      background: #f9c5ca;
+      border-color: #c25964;
     }
     .right-facility-mini {
       background: #ffffff;
-      border: 1px solid #c5d6de;
+      border: 1px solid #c9d7dd;
       border-radius: 7px;
-      padding: 4px 2px;
+      padding: 4px 4px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      font-size: 10px;
-      color: #526d7a;
-      font-weight: 600;
+      font-size: 9.5px;
+      color: #4f6670;
+      font-weight: 700;
     }
     .booth-info {
       flex: 1;
-      background: #e6f7ed;
-      border: 2px solid #6ab88b;
+      background: #e2ece9;
+      border: 2px solid #95b8ad;
       border-radius: 9px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 8px 2px;
+      padding: 8px 4px;
       font-size: 11.5px;
       font-weight: 800;
-      color: #1c6b3e;
+      color: #2b5447;
       cursor: pointer;
       text-align: center;
       line-height: 1.25;
     }
     .booth-info:active, .booth-info.selected {
       transform: scale(0.96);
-      background: #c7eed8;
+      background: #cbe0da;
+      border-color: #5d8c7d;
     }
 
     /* 터치 시 하단 상세 안내 박스 */
     .booth-detail-box {
       margin-top: 10px;
-      background: #eef7fa;
-      border: 1.5px dashed #72a9b8;
-      border-radius: 10px;
+      background: #f2f7f9;
+      border: 1.5px dashed #9abec7;
+      border-radius: 12px;
       padding: 10px 12px;
       text-align: center;
     }
     .detail-name {
       font-size: 13px;
       font-weight: 800;
-      color: #1d3557;
+      color: #234552;
       margin-bottom: 3px;
     }
     .detail-desc {
       font-size: 12px;
-      color: #4a6b75;
+      color: #546970;
       line-height: 1.45;
       word-break: keep-all;
     }
@@ -906,7 +1002,9 @@
         <p>2026 네트워킹 파티<br>&lt;응답하라 더 누림&gt;</p>
       </div>
       <div class="envelope-pocket"></div>
-      <div class="wax-seal">🌰</div>
+      <div class="wax-seal">
+        <img src="nurion_hang.png" alt="누리온 스티커">
+      </div>
     </div>
     <p class="tap-guide">봉투를 터치해 초대장 열기</p>
   </div>
@@ -991,8 +1089,8 @@
         </div>
 
         <div class="card-footer">
-          바쁘신 일정 중에도 시간 되신다면 편하게 들러 식사도 하시고,<br>
-          프로그램도 즐기며 2026년 한 해를 행복한 추억으로 채워 가셨으면 좋겠습니다.
+          바쁘신 일정 중에도 시간 되신다면 편하게 들러 식사도 하시고  프로그램도 즐기며,<br>
+ 2026년 한 해를 행복한 추억으로 채워 가셨으면 좋겠습니다.
           
           <div class="footer-thanks">
             <strong>감사합니다.</strong>
@@ -1025,7 +1123,7 @@
     <div class="modal-counter" id="slide-counter">1 / 7</div>
   </div>
 
-  <!-- 3단계-B: CSS 인터랙티브 부스 안내지도 팝업 모달 -->
+  <!-- 3단계-B: 2026 파스텔 톤 CSS 부스 안내지도 팝업 모달 -->
   <div id="booth-modal" class="modal-overlay" onclick="closeModalOnBg(event, 'booth-modal')">
     <div class="modal-header">
       <span class="modal-title">🗺️ 5층 공간 및 부스 안내지도</span>
@@ -1033,59 +1131,70 @@
     </div>
 
     <div class="css-map-card">
-      <!-- 범례 -->
+      <!-- 범례 (부스 / 식사 / 안내데스크) -->
       <div class="map-legend">
-        <span class="legend-item"><i class="dot dot-pink"></i>체험 부스</span>
-        <span class="legend-item"><i class="dot dot-blue"></i>식사·이벤트</span>
-        <span class="legend-item"><i class="dot dot-green"></i>안내데스크</span>
+        <span class="legend-item"><i class="dot dot-booth"></i>체험 부스</span>
+        <span class="legend-item"><i class="dot dot-meal"></i>식사</span>
+        <span class="legend-item"><i class="dot dot-info"></i>안내데스크</span>
       </div>
 
-      <!-- 평면도 구조 (원본 평면도 동일 비율) -->
+      <!-- 평면도 구조 -->
       <div class="floor-plan">
-        <!-- 상단 행: 이룸홀 + 중앙 승강기/화장실 + 우측 공간 -->
+        <!-- 상단 행: 이룸홀 + [승강기 | 통로 | 화장실] + 우측 공간 -->
         <div class="fp-top-row">
           <div class="zone-irum">
             <div class="irum-booths">
-              <div class="booth-chip" onclick="selectBooth(this, '레진 아트 워리스톤', '나만의 영롱한 레진 워리스톤 만들기')">레진 아트<br>워리스톤</div>
+              <div class="booth-chip" onclick="selectBooth(this, '레진 아트 워리스톤', '나만의 심신 안정 레진 워리스톤 만들기')">레진 아트<br>워리스톤</div>
               <div class="booth-chip" onclick="selectBooth(this, '슈링클스 만들기', '구우면 작아지는 마법의 슈링클스 키링')">슈링클스<br>만들기</div>
             </div>
             <div class="zone-title-pink">이룸홀</div>
             <div class="irum-booths">
-              <div class="booth-chip" onclick="selectBooth(this, '말랑솝 비누', '조물조물 빚어 만드는 천연 말랑솝 비누')">말랑솝<br>비누</div>
-              <div class="booth-chip" onclick="selectBooth(this, '추억의 포켓프라', '추억을 소환하는 미니 프라모델 조립')">추억의<br>포켓프라</div>
+              <div class="booth-chip" onclick="selectBooth(this, '말랑솝 비누', '조물조물 빚어 만드는 귀여운 말랑솝 비누')">말랑솝<br>비누</div>
+              <div class="booth-chip" onclick="selectBooth(this, '추억의 포켓프라', '추억을 소환하는 포켓몬 프라모델 조립')">추억의<br>포켓프라</div>
             </div>
           </div>
 
-          <div class="zone-core">
-            <div class="facility-row">
-              <span>🚻 화장실</span>
-            </div>
-            <div class="facility-row">
-              <span>🛗 승강기</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; align-items:center;">
+          <!-- 복도를 가운데 두고 좌측 승강기 / 우측 복도 꺾어 화장실 -->
+          <div class="zone-core-split">
+            <!-- 좌측: 승강기 3대 + 비상구 -->
+            <div class="core-left-elev">
+              <div class="elev-stack">
+                <div class="elev-unit">🛗 승강기</div>
+                <div class="elev-unit">🛗 승강기</div>
+                <div class="elev-unit">🛗 승강기</div>
+              </div>
               <span class="exit-badge">🏃 비상구</span>
-              <span class="exit-badge">🏃 계단</span>
+            </div>
+
+            <!-- 가운데 빈 통로 여백 -->
+            <div class="core-hallway"></div>
+
+            <!-- 우측: 복도 꺾어서 진입하는 화장실 + 비상구 -->
+            <div class="core-right-restroom">
+              <div class="restroom-box">
+                🚻<br>화장실
+              </div>
+              <span class="exit-badge">🏃 비상구</span>
             </div>
           </div>
 
           <div class="zone-top-right"></div>
         </div>
 
-        <!-- 중단~하단 행: 좌측 동일 크기 공간 + 중앙 뻥 뚫린 공간/라운지 + 우측 베이킹/인포 -->
+        <!-- 중단~하단 행 -->
         <div class="fp-lower-grid">
-          <!-- 좌측 큰 공간 (복도/여백과 동일 비율) -->
+          <!-- 좌측 큰 공간 -->
           <div class="zone-left-block"></div>
 
-          <!-- 중앙: 위쪽 뻥 뚫린 아트리움 공간(빈칸) + 아래쪽 케이터링·스냅·점괘·라운지 -->
+          <!-- 중앙: 위쪽 뻥 뚫린 아트리움(축소됨) + 아래쪽 케이터링·청년스냅·청년점괘·라운지 -->
           <div class="zone-center-col">
             <div class="atrium-void" aria-label="개방형 중앙 공간"></div>
 
             <div class="zone-lounge-group">
-              <div class="blue-booths-grid">
-                <div class="booth-blue" onclick="selectBooth(this, '케이터링', '함께 즐기는 연말 만찬, 케이터링 존')">케이터링</div>
-                <div class="booth-blue" onclick="selectBooth(this, '청년 스냅', '오늘의 행복한 순간을 사진으로 남기는 스냅 촬영')">청년<br>스냅</div>
-                <div class="booth-blue" onclick="selectBooth(this, '청년 점괘', '2027년 새해 운세와 고민을 점쳐보는 청년 점괘')">청년<br>점괘</div>
+              <div class="bottom-booths-grid">
+                <div class="zone-meal" onclick="selectBooth(this, '케이터링', '함께 즐기는 연말 만찬')">케이터링</div>
+                <div class="booth-program-bottom" onclick="selectBooth(this, '청년 스냅', '오늘의 행복한 순간을 사진으로 남기는 스냅 촬영 부스')">청년<br>스냅</div>
+                <div class="booth-program-bottom" onclick="selectBooth(this, '청년 점괘', '2027년 새해 운세와 고민을 점쳐보는 청년 점괘 부스')">청년<br>점괘</div>
               </div>
               <div class="lounge-box">
                 <div class="lounge-sub">광주시 청년지원센터</div>
@@ -1094,7 +1203,7 @@
             </div>
           </div>
 
-          <!-- 우측: 크리스마스 머핀·화과자 + 승강기/비상구 + 인포 -->
+          <!-- 우측: 크리스마스 화과자·머핀 + 승강기/비상구 + 인포 (폭 일정하게 맞춤) -->
           <div class="zone-right-col">
             <div class="booth-baking" onclick="selectBooth(this, '크리스마스 화과자', '연말 감성을 담은 수제 크리스마스 화과자 만들기')">크리스마스<br>화과자</div>
             <div class="booth-baking" onclick="selectBooth(this, '크리스마스 머핀', '달콤한 연말 분위기 가득한 크리스마스 머핀 만들기')">크리스마스<br>머핀</div>
@@ -1102,7 +1211,7 @@
               <span>🛗 승강기</span>
               <span class="exit-badge">🏃 비상구</span>
             </div>
-            <div class="booth-info" onclick="selectBooth(this, '안내데스크', '방명록 작성 및 이벤트 안내를 도와드립니다')">
+            <div class="booth-info" onclick="selectBooth(this, '안내데스크', '프로그램 및 경품 수령 안내를 도와드립니다')">
               인포
             </div>
           </div>
