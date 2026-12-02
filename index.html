@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>2026 네트워킹 파티 <응답하라 더 누림> 초대장</title>
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 싸이월드 감성 모눈종이 격자 배경 */
+    body {
+      background-color: #a8d5e5;
+      background-image: 
+        linear-gradient(rgba(255, 255, 255, 0.45) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.45) 1px, transparent 1px);
+      background-size: 20px 20px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+      padding: 16px;
+      position: relative;
+    }
+
+    /* 1. 편지봉투 화면 */
+    #envelope-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      cursor: pointer;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .cy-note-badge {
+      background: #ffffff;
+      border: 2px solid #5c9ead;
+      color: #2b5968;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: 280px;
+      height: 186px;
+      background-color: #7ebdc2;
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 12px 28px rgba(43, 89, 104, 0.25);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border: 2px solid #ffffff;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 138px solid transparent;
+      border-right: 138px solid transparent;
+      border-top: 100px solid #a8dadc;
+      transform-origin: top;
+      transition: transform 0.6s ease;
+      z-index: 3;
+    }
+
+    .envelope-pocket {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 138px solid #f1faee;
+      border-right: 138px solid #f1faee;
+      border-bottom: 96px solid #ffffff;
+      border-top: 86px solid transparent;
+      border-radius: 0 0 10px 10px;
+      z-index: 2;
+    }
+
+    .letter-preview {
+      position: absolute;
+      bottom: 10px;
+      width: 244px;
+      height: 158px;
+      background: #fffdf7;
+      border: 1px dashed #ff7b00;
+      border-radius: 8px;
+      padding: 18px 14px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      transition: transform 0.7s ease 0.3s;
+      z-index: 1;
+    }
+
+    .letter-preview h3 {
+      font-size: 12px;
+      letter-spacing: 1px;
+      color: #ff7b00;
+      margin-bottom: 6px;
+    }
+
+    .letter-preview p {
+      font-size: 13.5px;
+      line-height: 1.4;
+      color: #333;
+      font-weight: 700;
+    }
+
+    .wax-seal {
+      position: absolute;
+      top: 76px;
+      width: 44px;
+      height: 44px;
+      background-color: #ff7b00;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      z-index: 4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+      font-size: 18px;
+      box-shadow: 0 4px 10px rgba(255, 123, 0, 0.35);
+      transition: opacity 0.3s ease;
+    }
+
+    .tap-guide {
+      margin-top: 20px;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 6px 16px;
+      border-radius: 20px;
+      color: #2b5968;
+      font-size: 13.5px;
+      font-weight: 700;
+      animation: pulse 1.5s infinite;
+      text-align: center;
+    }
+
+    .envelope-wrapper.open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 0;
+    }
+    .envelope-wrapper.open .wax-seal {
+      opacity: 0;
+    }
+    .envelope-wrapper.open .letter-preview {
+      transform: translateY(-82px);
+    }
+
+    /* 2. 메인 초대장 전체 래퍼 */
+    #invitation-wrapper {
+      display: none;
+      width: 100%;
+      max-width: 430px;
+      margin: 112px auto 24px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    #invitation-wrapper.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 싸이월드 미니홈피 외곽 스킨 프레임 */
+    #invitation-card {
+      width: 100%;
+      background: #e3f2f7;
+      border: 9px solid #96b7c4;
+      border-radius: 22px;
+      padding: 8px;
+      box-shadow: 0 15px 35px rgba(43, 89, 104, 0.25);
+      position: relative;
+    }
+
+    /* 상단 테두리를 잡고 있는 누리온 */
+    .nurion-hanging {
+      position: absolute;
+      top: -110px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 150px;
+      height: auto;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    /* 점선 속지 프레임 */
+    .cy-inner-frame {
+      background: #ffffff;
+      border: 1.5px dashed #8abec9;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    /* 싸이월드 상단 상태바 */
+    .cy-topbar {
+      background: #f4fafc;
+      border-bottom: 1px dashed #b8dce4;
+      padding: 12px 14px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: #4a6b75;
+    }
+    .cy-today span {
+      color: #ff5e00;
+      font-weight: 700;
+    }
+    .cy-bgm {
+      background: #ffffff;
+      border: 1px solid #cce3e8;
+      padding: 3px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      color: #3a606e;
+      font-weight: 600;
+    }
+
+    /* 상단 헤더 배너 */
+    .card-header {
+      background: linear-gradient(180deg, #ebf7fa 0%, #ffffff 100%);
+      color: #2b4c59;
+      padding: 24px 18px 20px;
+      text-align: center;
+      border-bottom: 1px dashed #d0e7ed;
+    }
+
+    .badge {
+      display: block;
+      width: fit-content;
+      margin: 0 auto 8px;
+      background: #ff7b00;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 12px;
+      letter-spacing: 0.3px;
+    }
+
+    .card-header h1 {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.35;
+      margin-bottom: 6px;
+      color: #1d3557;
+      letter-spacing: -0.5px;
+      word-break: keep-all;
+    }
+
+    .card-header p {
+      font-size: 13px;
+      color: #5c7a84;
+      word-break: keep-all;
+    }
+
+    /* 본문 영역 */
+    .card-body {
+      padding: 20px 18px 14px;
+      color: #333333;
+    }
+
+    .greeting {
+      font-size: 14px;
+      line-height: 1.7;
+      color: #444444;
+      margin-bottom: 18px;
+      word-break: keep-all;
+      background: #fffdf9;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid #f2ece1;
+    }
+
+    /* 파티 가이드북 & 부스 안내지도 2열 버튼 그리드 */
+    .sub-menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .btn-sub-menu {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 12px 8px;
+      background: #f4fafc;
+      border: 1.5px solid #72a9b8;
+      color: #235363;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+      word-break: keep-all;
+    }
+    .btn-sub-menu span.icon {
+      font-size: 18px;
+    }
+    .btn-sub-menu:active {
+      transform: scale(0.97);
+      background: #dff0f5;
+    }
+
+    /* 정보 박스 */
+    .info-section {
+      background: #f9fcfd;
+      border-radius: 14px;
+      padding: 16px 14px;
+      margin-bottom: 14px;
+      border: 1px dashed #9ec6d1;
+    }
+
+    .section-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #235363;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .info-item {
+      display: flex;
+      font-size: 13.5px;
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+    .info-item:last-child {
+      margin-bottom: 0;
+    }
+    .info-label {
+      font-weight: 700;
+      color: #5c8591;
+      width: 44px;
+      flex-shrink: 0;
+    }
+    .info-value {
+      color: #222222;
+      font-weight: 500;
+      word-break: keep-all;
+    }
+
+    /* 타임테이블 */
+    .timeline-item {
+      position: relative;
+      padding-left: 12px;
+      margin-bottom: 12px;
+      border-left: 2.5px solid #ff7b00;
+    }
+    .timeline-item:last-child {
+      margin-bottom: 0;
+    }
+    .time-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ff7b00;
+      margin-bottom: 2px;
+      word-break: keep-all;
+    }
+    .time-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #2b2d42;
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+
+    /* 하단 링크 버튼 영역 */
+    .link-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 18px;
+    }
+
+    .btn-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 48px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      font-size: 14.5px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-link:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: #ff7b00;
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(255, 123, 0, 0.25);
+    }
+
+    .btn-secondary {
+      background: #e8f3f6;
+      color: #235363;
+      border: 1px solid #b8dce4;
+    }
+
+    /* 하단 푸터 */
+    .card-footer {
+      text-align: center;
+      padding: 14px 18px 20px;
+      font-size: 11.5px;
+      color: #5c7a84;
+      line-height: 1.6;
+      word-break: keep-all;
+      border-top: 1px dashed #d0e7ed;
+      background: #f9fcfd;
+    }
+
+    .footer-thanks {
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: #235363;
+    }
+
+    /* 초대장 레이아웃 외부 하단 센터 로고 */
+    .outside-logo-wrap {
+      margin-top: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .center-logo {
+      max-height: 24px;
+      max-width: 130px;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* 3. 공통 팝업 모달 */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 25, 32, 0.92);
+      z-index: 1000;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 14px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .modal-overlay.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-header {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+    .modal-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .btn-close {
+      background: rgba(255, 255, 255, 0.18);
+      border: none;
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 가이드북 슬라이더 */
+    .slider-container {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 4 / 5;
+      max-height: 70vh;
+      background: #1a242b;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    .slider-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+    }
+
+    .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0, 0, 0, 0.55);
+      color: #fff;
+      border: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+    .nav-prev { left: 10px; }
+    .nav-next { right: 10px; }
+
+    .modal-counter {
+      margin-top: 12px;
+      color: #e2e8f0;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 5px 14px;
+      border-radius: 20px;
+    }
+
+    /* =========================================
+       🎨 CSS 커스텀 부스 안내지도 스타일 (원본 평면도 비율 일치)
+       ========================================= */
+    .css-map-card {
+      width: 100%;
+      max-width: 420px;
+      background: #f8fbfc;
+      border: 3px solid #72a9b8;
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      max-height: 84vh;
+      overflow-y: auto;
+    }
+
+    /* 상단 범례 */
+    .map-legend {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #3a5a64;
+      flex-wrap: wrap;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+    .dot-pink { background: #ffd8d6; border: 1px solid #e5989b; }
+    .dot-blue { background: #cbe8f6; border: 1px solid #6ba4bd; }
+    .dot-green { background: #d8f3dc; border: 1px solid #74c69d; }
+
+    /* 평면도 본체 (복도 여백 포함) */
+    .floor-plan {
+      background: #f3f7f9; /* 복도 바닥 색 */
+      border: 2px solid #9ec6d1;
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px; /* 윗줄과 아랫줄 사이 넓은 가로 복도 */
+    }
+
+    /* 1층(상단): 이룸홀 + 중앙 승강기/화장실 + 우측 여백 */
+    .fp-top-row {
+      display: grid;
+      grid-template-columns: 1.35fr 1.45fr 0.75fr;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    /* 이룸홀 박스 */
+    .zone-irum {
+      background: #fff0ef;
+      border: 2px solid #e5989b;
+      border-radius: 10px;
+      padding: 7px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .zone-title-pink {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #9d3b42;
+      margin: 5px 0;
+    }
+    .irum-booths {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+    .booth-chip {
+      background: #ffffff;
+      border: 1.5px solid #e5989b;
+      border-radius: 6px;
+      padding: 5px 2px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #4a2528;
+      text-align: center;
+      line-height: 1.25;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease;
+      word-break: keep-all;
+    }
+    .booth-chip:active, .booth-chip.selected {
+      transform: scale(0.96);
+      background: #ffd8d6;
+      border-color: #b5444c;
+    }
+
+    /* 중앙 상단 코어 (엘리베이터, 화장실, 비상구) */
+    .zone-core {
+      background: #ffffff;
+      border: 1.5px solid #c5d6de;
+      border-radius: 10px;
+      padding: 7px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: #526d7a;
+    }
+    .facility-row {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      background: #f6f9fb;
+      border: 1px solid #dce6eb;
+      border-radius: 6px;
+      padding: 5px 4px;
+      font-weight: 600;
+    }
+    .exit-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: #e6f6ec;
+      color: #1b7a43;
+      border: 1px solid #8fd1a8;
+      padding: 2px 5px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    /* 우측 상단 보조 공간 */
+    .zone-top-right {
+      background: #ffffff;
+      border: 1.5px solid #c5d6de;
+      border-radius: 10px;
+    }
+
+    /* 2층(중단) & 3층(하단) 통합 그리드: 원본 평면도와 동일한 3열 비율 */
+    .fp-lower-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1.65fr 0.75fr;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    /* 좌측 큰 구역 (기존 도면 좌측 하단 공간과 동일 크기) */
+    .zone-left-block {
+      background: #ffffff;
+      border: 1.5px solid #c5d6de;
+      border-radius: 10px;
+      min-height: 185px;
+    }
+
+    /* 중앙 열: 위쪽은 뻥 뚫린 공간(아트리움), 아래쪽은 케이터링·스냅·점괘·라운지 */
+    .zone-center-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* 가운데 뻥 뚫린 공간 (아트리움 보이드 - 글씨 없음) */
+    .atrium-void {
+      flex: 1;
+      min-height: 115px;
+      background: #e7eef2;
+      border: 1.5px solid #b8cbd4;
+      border-radius: 10px;
+      box-shadow: inset 0 3px 8px rgba(43, 89, 104, 0.1);
+    }
+
+    /* 중앙 하단: 케이터링·스냅·점괘 + 라운지 */
+    .zone-lounge-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .blue-booths-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr;
+      gap: 4px;
+    }
+    .booth-blue {
+      background: #e1f3fc;
+      border: 2px solid #6ba4bd;
+      border-radius: 8px;
+      padding: 8px 2px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #1f546b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.25;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease;
+      word-break: keep-all;
+    }
+    .booth-blue:active, .booth-blue.selected {
+      transform: scale(0.96);
+      background: #bce4f7;
+      border-color: #297799;
+    }
+    .lounge-box {
+      background: #fffdf5;
+      border: 2px solid #f4c95d;
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .lounge-sub {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #d9822b;
+      margin-bottom: 2px;
+    }
+    .lounge-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #3d2c1d;
+      word-break: keep-all;
+    }
+
+    /* 우측 열: 위쪽은 크리스마스 머핀/화과자, 아래쪽은 인포메이션 */
+    .zone-right-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .booth-baking {
+      background: #fff0ef;
+      border: 2px solid #e5989b;
+      border-radius: 9px;
+      padding: 12px 3px;
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #9d3b42;
+      line-height: 1.3;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease;
+      word-break: keep-all;
+    }
+    .booth-baking:active, .booth-baking.selected {
+      transform: scale(0.96);
+      background: #ffd8d6;
+      border-color: #b5444c;
+    }
+    .right-facility-mini {
+      background: #ffffff;
+      border: 1px solid #c5d6de;
+      border-radius: 7px;
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      color: #526d7a;
+      font-weight: 600;
+    }
+    .booth-info {
+      flex: 1;
+      background: #e6f7ed;
+      border: 2px solid #6ab88b;
+      border-radius: 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 2px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #1c6b3e;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.25;
+    }
+    .booth-info:active, .booth-info.selected {
+      transform: scale(0.96);
+      background: #c7eed8;
+    }
+
+    /* 터치 시 하단 상세 안내 박스 */
+    .booth-detail-box {
+      margin-top: 10px;
+      background: #eef7fa;
+      border: 1.5px dashed #72a9b8;
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .detail-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: #1d3557;
+      margin-bottom: 3px;
+    }
+    .detail-desc {
+      font-size: 12px;
+      color: #4a6b75;
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+
+    /* 초소형 스마트폰 미세 조정 */
+    @media (max-width: 360px) {
+      body { padding: 10px; }
+      #invitation-wrapper { margin-top: 102px; }
+      #invitation-card { padding: 6px; border-width: 8px; }
+      .nurion-hanging { width: 130px; top: -98px; }
+      .card-header h1 { font-size: 20px; }
+      .btn-sub-menu { font-size: 12px; padding: 10px 6px; }
+      .booth-chip { font-size: 9.5px; padding: 4px 1px; }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(0.98); }
+      50% { transform: scale(1.02); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1단계: 편지봉투 화면 -->
+  <div id="envelope-screen" onclick="openInvitation()">
+    <div class="cy-note-badge">💌 일촌 초대장이 도착했습니다!</div>
+    <div class="envelope-wrapper" id="envelope">
+      <div class="envelope-flap"></div>
+      <div class="letter-preview">
+        <h3>INVITATION</h3>
+        <p>2026 네트워킹 파티<br>&lt;응답하라 더 누림&gt;</p>
+      </div>
+      <div class="envelope-pocket"></div>
+      <div class="wax-seal">🌰</div>
+    </div>
+    <p class="tap-guide">봉투를 터치해 초대장 열기</p>
+  </div>
+
+  <!-- 2단계: 초대장 본문 래퍼 -->
+  <div id="invitation-wrapper">
+    <div id="invitation-card">
+      <!-- 상단 테두리를 잡고 있는 누리온 -->
+      <img src="nurion_hang.png" alt="누리온" class="nurion-hanging" onerror="this.style.display='none'">
+
+      <div class="cy-inner-frame">
+        <!-- 싸이월드 미니홈피 상단 바 -->
+        <div class="cy-topbar">
+          <div class="cy-today">TODAY <span>1216</span> ｜ TOTAL 2026</div>
+          <div class="cy-bgm">🎵 응답하라 더 누림 - 누리온</div>
+        </div>
+
+        <div class="card-header">
+          <span class="badge">2026 YEAR-END NETWORKING</span>
+          <h1>네트워킹 파티<br>&lt;응답하라 더 누림&gt;</h1>
+          <p>올 한 해 더 누림 플랫폼과 함께해 주셔서 감사합니다</p>
+        </div>
+
+        <div class="card-body">
+          <p class="greeting">
+            안녕하세요 :) <br> 광주시 청년지원센터 문화지원 담당 초롱 매니저입니다.<br><br>
+            2026년 한 해를 마무리하며, <br> 우수 활동 후기 공유와 시상식, 다양한 이벤트를 함께하는 <br> 네트워킹 파티 <strong>&lt;응답하라 더 누림&gt;</strong>을 진행합니다.<br><br>
+            올해는 작년보다 조금 더 간소하고 편안한 분위기로 준비했으며, 1부 시상식과 이벤트에 이어 2부에서는 케이터링과 다양한 프로그램 체험을 즐기실 수 있습니다.
+          </p>
+
+          <!-- 파티 가이드북 & 부스 안내지도 2열 버튼 -->
+          <div class="sub-menu-grid">
+            <button type="button" class="btn-sub-menu" onclick="openGallery()">
+              <span class="icon">🎉</span>
+              <span>파티 상세 보기</span>
+            </button>
+            <button type="button" class="btn-sub-menu" onclick="openBoothMap()">
+              <span class="icon">🗺️</span>
+              <span>부스 안내 지도</span>
+            </button>
+          </div>
+
+          <!-- 행사 일정 -->
+          <div class="info-section">
+            <div class="section-title">📅 행사 일정</div>
+            <div class="info-item">
+              <span class="info-label">일시</span>
+              <span class="info-value">2026. 12. 16.(수) 16:00~21:00</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">장소</span>
+              <span class="info-value">광주시 청년지원센터 더 누림 플랫폼</span>
+            </div>
+          </div>
+
+          <!-- 주요 프로그램 -->
+          <div class="info-section">
+            <div class="section-title">✨ 주요 프로그램</div>
+            <div class="timeline-item">
+              <div class="time-badge">1부 (16:00~18:00) ｜ 이룸홀</div>
+              <div class="time-title">우수 활동 후기 공유 및 시상식, 이벤트</div>
+            </div>
+            <div class="timeline-item">
+              <div class="time-badge">석식 (18:00~19:30) ｜ 더 누림 플랫폼 내부</div>
+              <div class="time-title">케이터링 만찬</div>
+            </div>
+            <div class="timeline-item">
+              <div class="time-badge">2부 (19:00~21:00) ｜ 더 누림 플랫폼 내·외부 공간</div>
+              <div class="time-title">케이터링 및 프로그램 체험</div>
+            </div>
+          </div>
+
+          <!-- 하단 링크 버튼 -->
+          <div class="link-buttons">
+            <a href="https://www.gj-youth.or.kr/bbs/board.php?bo_table=table43&wr_id=397" target="_blank" class="btn-link btn-primary">
+              📝 참석 여부 회신하기
+            </a>
+            <a href="https://map.naver.com/p/entry/place/1239631272?placePath=%252Fhome%253Fentry%253Dplt&searchType=place&lng=127.2560895&lat=37.4174905" target="_blank" class="btn-link btn-secondary">
+              📍 오시는 길 (네이버 지도 보기)
+            </a>
+          </div>
+        </div>
+
+        <div class="card-footer">
+          바쁘신 일정 중에도 시간 되신다면 편하게 들러 식사도 하시고,<br>
+          프로그램도 즐기며 2026년 한 해를 행복한 추억으로 채워 가셨으면 좋겠습니다.
+          
+          <div class="footer-thanks">
+            <strong>감사합니다.</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 초대장 레이아웃 외부 하단 센터 로고 -->
+    <div class="outside-logo-wrap" id="logo-container">
+      <img src="logo.png" alt="광주시 청년지원센터 더 누림 플랫폼 로고" class="center-logo" onerror="document.getElementById('logo-container').style.display='none'">
+    </div>
+  </div>
+
+  <!-- 3단계-A: 파티 가이드북 갤러리 팝업 모달 -->
+  <div id="gallery-modal" class="modal-overlay" onclick="closeModalOnBg(event, 'gallery-modal')">
+    <div class="modal-header">
+      <span class="modal-title">🎉 &lt;응답하라 더 누림&gt; 파티 가이드북</span>
+      <button type="button" class="btn-close" onclick="closeModal('gallery-modal')">✕</button>
+    </div>
+
+    <div class="slider-container" id="touch-area">
+      <button type="button" class="nav-btn nav-prev" onclick="changeSlide(-1)">‹</button>
+      <img id="gallery-image" src="image1.jpg" alt="파티 가이드북">
+      <button type="button" class="nav-btn nav-next" onclick="changeSlide(1)">›</button>
+    </div>
+
+    <div class="modal-counter" id="slide-counter">1 / 7</div>
+  </div>
+
+  <!-- 3단계-B: CSS 인터랙티브 부스 안내지도 팝업 모달 -->
+  <div id="booth-modal" class="modal-overlay" onclick="closeModalOnBg(event, 'booth-modal')">
+    <div class="modal-header">
+      <span class="modal-title">🗺️ 5층 공간 및 부스 안내지도</span>
+      <button type="button" class="btn-close" onclick="closeModal('booth-modal')">✕</button>
+    </div>
+
+    <div class="css-map-card">
+      <!-- 범례 -->
+      <div class="map-legend">
+        <span class="legend-item"><i class="dot dot-pink"></i>체험 부스</span>
+        <span class="legend-item"><i class="dot dot-blue"></i>식사·이벤트</span>
+        <span class="legend-item"><i class="dot dot-green"></i>안내데스크</span>
+      </div>
+
+      <!-- 평면도 구조 (원본 평면도 동일 비율) -->
+      <div class="floor-plan">
+        <!-- 상단 행: 이룸홀 + 중앙 승강기/화장실 + 우측 공간 -->
+        <div class="fp-top-row">
+          <div class="zone-irum">
+            <div class="irum-booths">
+              <div class="booth-chip" onclick="selectBooth(this, '레진 아트 워리스톤', '나만의 영롱한 레진 워리스톤 만들기')">레진 아트<br>워리스톤</div>
+              <div class="booth-chip" onclick="selectBooth(this, '슈링클스 만들기', '구우면 작아지는 마법의 슈링클스 키링')">슈링클스<br>만들기</div>
+            </div>
+            <div class="zone-title-pink">이룸홀</div>
+            <div class="irum-booths">
+              <div class="booth-chip" onclick="selectBooth(this, '말랑솝 비누', '조물조물 빚어 만드는 천연 말랑솝 비누')">말랑솝<br>비누</div>
+              <div class="booth-chip" onclick="selectBooth(this, '추억의 포켓프라', '추억을 소환하는 미니 프라모델 조립')">추억의<br>포켓프라</div>
+            </div>
+          </div>
+
+          <div class="zone-core">
+            <div class="facility-row">
+              <span>🚻 화장실</span>
+            </div>
+            <div class="facility-row">
+              <span>🛗 승강기</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="exit-badge">🏃 비상구</span>
+              <span class="exit-badge">🏃 계단</span>
+            </div>
+          </div>
+
+          <div class="zone-top-right"></div>
+        </div>
+
+        <!-- 중단~하단 행: 좌측 동일 크기 공간 + 중앙 뻥 뚫린 공간/라운지 + 우측 베이킹/인포 -->
+        <div class="fp-lower-grid">
+          <!-- 좌측 큰 공간 (복도/여백과 동일 비율) -->
+          <div class="zone-left-block"></div>
+
+          <!-- 중앙: 위쪽 뻥 뚫린 아트리움 공간(빈칸) + 아래쪽 케이터링·스냅·점괘·라운지 -->
+          <div class="zone-center-col">
+            <div class="atrium-void" aria-label="개방형 중앙 공간"></div>
+
+            <div class="zone-lounge-group">
+              <div class="blue-booths-grid">
+                <div class="booth-blue" onclick="selectBooth(this, '케이터링', '함께 즐기는 연말 만찬, 케이터링 존')">케이터링</div>
+                <div class="booth-blue" onclick="selectBooth(this, '청년 스냅', '오늘의 행복한 순간을 사진으로 남기는 스냅 촬영')">청년<br>스냅</div>
+                <div class="booth-blue" onclick="selectBooth(this, '청년 점괘', '2027년 새해 운세와 고민을 점쳐보는 청년 점괘')">청년<br>점괘</div>
+              </div>
+              <div class="lounge-box">
+                <div class="lounge-sub">광주시 청년지원센터</div>
+                <div class="lounge-title">더 누림 플랫폼 라운지</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 우측: 크리스마스 머핀·화과자 + 승강기/비상구 + 인포 -->
+          <div class="zone-right-col">
+            <div class="booth-baking" onclick="selectBooth(this, '크리스마스 화과자', '연말 감성을 담은 수제 크리스마스 화과자 만들기')">크리스마스<br>화과자</div>
+            <div class="booth-baking" onclick="selectBooth(this, '크리스마스 머핀', '달콤한 연말 분위기 가득한 크리스마스 머핀 만들기')">크리스마스<br>머핀</div>
+            <div class="right-facility-mini">
+              <span>🛗 승강기</span>
+              <span class="exit-badge">🏃 비상구</span>
+            </div>
+            <div class="booth-info" onclick="selectBooth(this, '안내데스크', '방명록 작성 및 이벤트 안내를 도와드립니다')">
+              인포
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 부스 클릭 시 상세 안내 표시 영역 -->
+      <div class="booth-detail-box" id="booth-detail">
+        <div class="detail-name">👆 부스를 터치해 보세요!</div>
+        <div class="detail-desc">지도 위의 각 부스를 누르면 프로그램 안내가 표시됩니다.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 1. 편지봉투 열기 로직
+    function openInvitation() {
+      const envelope = document.getElementById('envelope');
+      const envelopeScreen = document.getElementById('envelope-screen');
+      const wrapper = document.getElementById('invitation-wrapper');
+
+      envelope.classList.add('open');
+
+      setTimeout(() => {
+        envelopeScreen.style.opacity = '0';
+        envelopeScreen.style.transform = 'scale(0.95)';
+      }, 900);
+
+      setTimeout(() => {
+        envelopeScreen.style.display = 'none';
+        wrapper.style.display = 'block';
+        window.scrollTo(0, 0);
+        setTimeout(() => {
+          wrapper.classList.add('show');
+        }, 50);
+      }, 1400);
+    }
+
+    // 2. 파티 가이드북 갤러리 로직
+    const cardImages = [
+      'image1.jpg',
+      'image2.jpg',
+      'image3.jpg',
+      'image4.jpg',
+      'image5.jpg',
+      'image6.jpg',
+      'image7.jpg'
+    ];
+    let currentIndex = 0;
+
+    function openGallery() {
+      currentIndex = 0;
+      updateSlide();
+      openModal('gallery-modal');
+    }
+
+    function openBoothMap() {
+      openModal('booth-modal');
+    }
+
+    function openModal(modalId) {
+      const modal = document.getElementById(modalId);
+      modal.style.display = 'flex';
+      setTimeout(() => modal.classList.add('active'), 10);
+    }
+
+    function closeModal(modalId) {
+      const modal = document.getElementById(modalId);
+      modal.classList.remove('active');
+      setTimeout(() => modal.style.display = 'none', 300);
+    }
+
+    function closeModalOnBg(e, modalId) {
+      if (e.target.id === modalId) {
+        closeModal(modalId);
+      }
+    }
+
+    function changeSlide(step) {
+      currentIndex = (currentIndex + step + cardImages.length) % cardImages.length;
+      updateSlide();
+    }
+
+    function updateSlide() {
+      const imgEl = document.getElementById('gallery-image');
+      const counterEl = document.getElementById('slide-counter');
+      imgEl.src = cardImages[currentIndex];
+      counterEl.textContent = `${currentIndex + 1} / ${cardImages.length}`;
+    }
+
+    // 3. CSS 부스 안내지도 클릭 인터랙션
+    function selectBooth(element, title, desc) {
+      document.querySelectorAll('.selected').forEach(el => el.classList.remove('selected'));
+      element.classList.add('selected');
+
+      const detailBox = document.getElementById('booth-detail');
+      detailBox.innerHTML = `
+        <div class="detail-name">✨ ${title}</div>
+        <div class="detail-desc">${desc}</div>
+      `;
+    }
+
+    // 모바일 손가락 좌우 스와이프 지원
+    let touchStartX = 0;
+    const touchArea = document.getElementById('touch-area');
+
+    touchArea.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    touchArea.addEventListener('touchend', (e) => {
+      const touchEndX = e.changedTouches[0].screenX;
+      if (touchStartX - touchEndX > 40) {
+        changeSlide(1);
+      } else if (touchEndX - touchStartX > 40) {
+        changeSlide(-1);
+      }
+    }, { passive: true });
+  </script>
+
+</body>
+</html>
