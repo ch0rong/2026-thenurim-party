@@ -797,47 +797,51 @@
       border-radius: 10px;
     }
 
-    /* 2층(중단) & 3층(하단) 통합 그리드: 우측 열 폭을 승강기 앞 복도와 일정하게 맞춤 */
+    /* 2층(중단) & 3층(하단) 통합 그리드: 3열 3행으로 복도 라인·안내데스크·라운지 수평 정렬 */
     .fp-lower-grid {
       display: grid;
       grid-template-columns: 1.15fr 1.65fr 0.95fr;
-      gap: 7px;
+      column-gap: 7px;
+      row-gap: 6px;
       align-items: stretch;
     }
 
-    /* 좌측 큰 구역 */
+    /* 좌측 큰 구역 (전 행 관통) */
     .zone-left-block {
+      grid-column: 1;
+      grid-row: 1 / 4;
       background: #ffffff;
       border: 1.5px solid #c9d7dd;
       border-radius: 11px;
       min-height: 165px;
     }
 
-    /* 중앙 열: 위쪽 뻥 뚫린 공간(아트리움) + 아래쪽 케이터링·스냅·점괘·라운지 */
-    .zone-center-col {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    /* 가운데 뻥 뚫린 공간 (크기 축소) */
+    /* 가운데 뻥 뚫린 공간 (우측 머핀·화과자·승강기 구역과 하단 라인 일치) */
     .atrium-void {
-      flex: 1;
+      grid-column: 2;
+      grid-row: 1;
       min-height: 82px;
+      margin-bottom: 2px;
       background: #e9eef0;
       border: 1.5px solid #c2cfd4;
       border-radius: 11px;
       box-shadow: inset 0 3px 8px rgba(60, 85, 95, 0.08);
     }
 
-    /* 중앙 하단: 케이터링(식사) + 청년스냅/청년점괘(부스) + 라운지 */
-    .zone-lounge-group {
+    /* 우측 상중단: 크리스마스 머핀·화과자 + 승강기/비상구 (컴팩트 비율) */
+    .zone-right-upper {
+      grid-column: 3;
+      grid-row: 1;
+      margin-bottom: 2px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
     }
+
+    /* 중앙 하단: 케이터링(식사) + 청년스냅/청년점괘(부스) */
     .bottom-booths-grid {
+      grid-column: 2;
+      grid-row: 2;
       display: grid;
       grid-template-columns: 1.3fr 1fr 1fr;
       gap: 4px;
@@ -891,8 +895,10 @@
       border-color: #c25964;
     }
 
-    /* 라운지 박스 */
+    /* 라운지 박스 (우측 안내데스크 아래쪽까지 가로 확장) */
     .lounge-box {
+      grid-column: 2 / 4;
+      grid-row: 3;
       background: #fef9e7;
       border: 2px solid #eed284;
       border-radius: 10px;
@@ -912,23 +918,17 @@
       word-break: keep-all;
     }
 
-    /* 우측 열: 크리스마스 화과자·머핀 + 승강기/비상구 + 인포 */
-    .zone-right-col {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 6px;
-    }
+    /* 우측 베이킹 부스 (컴팩트 높이) */
     .booth-baking {
       background: #fde2e4;
       border: 2px solid #e8a5ab;
-      border-radius: 9px;
-      padding: 10px 4px;
+      border-radius: 8px;
+      padding: 5px 3px;
       text-align: center;
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 800;
       color: #5e2c31;
-      line-height: 1.3;
+      line-height: 1.2;
       cursor: pointer;
       transition: transform 0.12s ease, background 0.12s ease;
       word-break: keep-all;
@@ -942,17 +942,19 @@
       background: #ffffff;
       border: 1px solid #c9d7dd;
       border-radius: 7px;
-      padding: 4px 4px;
+      padding: 3px 4px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
-      font-size: 9.5px;
+      gap: 2px;
+      font-size: 9px;
+      line-height: 1.15;
       color: #4f6670;
       font-weight: 700;
     }
     .booth-info {
-      flex: 1;
+      grid-column: 3;
+      grid-row: 2;
       background: #e2ece9;
       border: 2px solid #95b8ad;
       border-radius: 9px;
@@ -960,7 +962,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 8px 4px;
+      padding: 6px 3px;
       font-size: 10.5px;
       font-weight: 800;
       color: #2b5447;
@@ -1217,39 +1219,40 @@
           <div class="zone-top-right"></div>
         </div>
 
-        <!-- 중단~하단 행 -->
+        <!-- 중단~하단 행 (3열 3행 그리드) -->
         <div class="fp-lower-grid">
-          <!-- 좌측 큰 공간 -->
+          <!-- 좌측 큰 공간 (전 행 관통) -->
           <div class="zone-left-block"></div>
 
-          <!-- 중앙: 위쪽 뻥 뚫린 아트리움(축소됨) + 아래쪽 케이터링·청년스냅·청년점괘·라운지 -->
-          <div class="zone-center-col">
-            <div class="atrium-void" aria-label="개방형 중앙 공간"></div>
+          <!-- 1행 중앙: 뻥 뚫린 아트리움 -->
+          <div class="atrium-void" aria-label="개방형 중앙 공간"></div>
 
-            <div class="zone-lounge-group">
-              <div class="bottom-booths-grid">
-                <div class="zone-meal" onclick="selectBooth(this, '케이터링', '함께 즐기는 연말 만찬')">케이터링</div>
-                <div class="booth-program-bottom" onclick="selectBooth(this, '청년 스냅', '오늘의 행복한 순간을 사진으로 남기는 스냅 촬영 부스')">청년<br>스냅</div>
-                <div class="booth-program-bottom" onclick="selectBooth(this, '청년 점괘', '2027년 새해 운세와 고민을 점쳐보는 청년 점괘 부스')">청년<br>점괘</div>
-              </div>
-              <div class="lounge-box">
-                <div class="lounge-sub">광주시 청년지원센터</div>
-                <div class="lounge-title">더 누림 플랫폼 라운지</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 우측: 크리스마스 머핀·화과자 + 승강기/비상구 + 인포 (폭 일정하게 맞춤) -->
-          <div class="zone-right-col">
+          <!-- 1행 우측: 크리스마스 머핀·화과자 + 승강기/비상구 -->
+          <div class="zone-right-upper">
             <div class="booth-baking" onclick="selectBooth(this, '크리스마스 머핀', '달콤한 연말 분위기 가득한 크리스마스 머핀 만들기')">크리스마스<br>머핀</div>
             <div class="booth-baking" onclick="selectBooth(this, '크리스마스 화과자', '연말 감성을 담은 수제 크리스마스 화과자 만들기')">크리스마스<br>화과자</div>
             <div class="right-facility-mini">
               <span>🛗 승강기</span>
               <span class="exit-badge">🏃 비상구</span>
             </div>
-            <div class="booth-info" onclick="selectBooth(this, '안내데스크', '프로그램 및 경품 수령 안내를 도와드립니다')">
-              안내데스크
-            </div>
+          </div>
+
+          <!-- 2행 중앙: 케이터링·청년스냅·청년점괘 -->
+          <div class="bottom-booths-grid">
+            <div class="zone-meal" onclick="selectBooth(this, '케이터링', '함께 즐기는 연말 만찬')">케이터링</div>
+            <div class="booth-program-bottom" onclick="selectBooth(this, '청년 스냅', '오늘의 행복한 순간을 사진으로 남기는 스냅 촬영 부스')">청년<br>스냅</div>
+            <div class="booth-program-bottom" onclick="selectBooth(this, '청년 점괘', '2027년 새해 운세와 고민을 점쳐보는 청년 점괘 부스')">청년<br>점괘</div>
+          </div>
+
+          <!-- 2행 우측: 안내데스크 (청년 점괘 우측 옆) -->
+          <div class="booth-info" onclick="selectBooth(this, '안내데스크', '프로그램 및 경품 수령 안내를 도와드립니다')">
+            안내데스크
+          </div>
+
+          <!-- 3행 중앙~우측: 더 누림 플랫폼 라운지 (안내데스크 아래까지 가로 확장) -->
+          <div class="lounge-box">
+            <div class="lounge-sub">광주시 청년지원센터</div>
+            <div class="lounge-title">더 누림 플랫폼 라운지</div>
           </div>
         </div>
       </div>
