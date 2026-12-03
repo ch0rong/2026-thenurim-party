@@ -294,15 +294,31 @@
     }
 
     .greeting {
-      font-size: 14px;
+      font-size: 13.5px;
       line-height: 1.7;
+      letter-spacing: -0.03em;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
       color: #444444;
       margin-bottom: 18px;
       word-break: keep-all;
       background: #fffdf9;
-      padding: 14px;
+      padding: 14px 12px;
       border-radius: 12px;
       border: 1px solid #f2ece1;
+    }
+
+    .greeting-line {
+      display: block;
+      white-space: nowrap;
+    }
+
+    .greeting.allow-wrap .greeting-line {
+      white-space: normal;
+    }
+
+    .greeting-gap {
+      height: 1.2em;
     }
 
     /* 파티 가이드북 & 부스 안내지도 2열 버튼 그리드 */
@@ -979,6 +995,12 @@
       word-break: keep-all;
     }
 
+    /* 중소형 스마트폰 여백 최적화 */
+    @media (max-width: 390px) {
+      .card-body { padding: 18px 14px 14px; }
+      .greeting { padding: 13px 10px; }
+    }
+
     /* 초소형 스마트폰 미세 조정 */
     @media (max-width: 360px) {
       body { padding: 10px; }
@@ -1035,11 +1057,17 @@
         </div>
 
         <div class="card-body">
-          <p class="greeting">
-            안녕하세요, 광주시 청년지원센터 입니다 :)<br><br>
-            2026년 한 해를 마무리하며, <br> 우수 활동 후기 공유와 시상식, 다양한 이벤트를 함께하는 <br> 네트워킹 파티 <strong>&lt;응답하라 더 누림&gt;</strong>을 진행합니다.<br><br>
-            올해는 작년보다 조금 더 간소하고 편안한 분위기로 준비했으며, 1부 시상식과 이벤트에 이어 2부에서는 케이터링과 다양한 프로그램 체험을 즐기실 수 있습니다.
-          </p>
+          <div class="greeting">
+            <span class="greeting-line">안녕하세요, 광주시 청년지원센터 입니다 :)</span>
+            <div class="greeting-gap"></div>
+            <span class="greeting-line">2026년 한 해를 마무리하며,</span>
+            <span class="greeting-line">우수 활동 후기 공유와 시상식, 다양한 이벤트를 함께하는</span>
+            <span class="greeting-line">네트워킹 파티 <strong>&lt;응답하라 더 누림&gt;</strong>을 진행합니다.</span>
+            <div class="greeting-gap"></div>
+            <span class="greeting-line">올해는 작년보다 조금 더 간소하고 편안한 분위기로 준비했으며,</span>
+            <span class="greeting-line">1부 시상식과 이벤트에 이어</span>
+            <span class="greeting-line">2부에서는 다양한 프로그램 체험을 즐기실 수 있습니다.</span>
+          </div>
 
           <!-- 파티 가이드북 & 부스 안내지도 2열 버튼 -->
           <div class="sub-menu-grid">
@@ -1249,11 +1277,61 @@
       setTimeout(() => {
         envelopeScreen.style.display = 'none';
         wrapper.style.display = 'block';
+        fitGreetingText();
         window.scrollTo(0, 0);
         setTimeout(() => {
           wrapper.classList.add('show');
         }, 50);
       }, 1400);
+    }
+
+    // 인사말 각 줄이 줄바꿈 없이 한 줄에 맞도록 폰트 크기 자동 조절
+    function fitGreetingText() {
+      const greeting = document.querySelector('.greeting');
+      if (!greeting) return;
+
+      const lines = greeting.querySelectorAll('.greeting-line');
+      if (!lines.length || lines[0].clientWidth <= 0) return;
+
+      greeting.classList.remove('allow-wrap');
+      let fontSize = 13.5;
+      const minSize = 8.5;
+      greeting.style.fontSize = fontSize + 'px';
+
+      let maxRatio = 1;
+      lines.forEach(line => {
+        if (line.scrollWidth > line.clientWidth) {
+          maxRatio = Math.max(maxRatio, line.scrollWidth / line.clientWidth);
+        }
+      });
+
+      if (maxRatio > 1) {
+        fontSize = Math.max(minSize, Math.floor((fontSize / maxRatio) * 10) / 10);
+        greeting.style.fontSize = fontSize + 'px';
+
+        for (let i = 0; i < 15; i++) {
+          let overflow = false;
+          lines.forEach(line => {
+            if (line.scrollWidth > line.clientWidth) overflow = true;
+          });
+          if (!overflow || fontSize <= minSize) break;
+          fontSize = Math.round((fontSize - 0.1) * 10) / 10;
+          greeting.style.fontSize = fontSize + 'px';
+        }
+
+        let stillOverflow = false;
+        lines.forEach(line => {
+          if (line.scrollWidth > line.clientWidth) stillOverflow = true;
+        });
+        if (stillOverflow) {
+          greeting.classList.add('allow-wrap');
+        }
+      }
+    }
+
+    window.addEventListener('resize', fitGreetingText);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(fitGreetingText);
     }
 
     // 2. 파티 가이드북 갤러리 로직
