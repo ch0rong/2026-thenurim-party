@@ -230,25 +230,119 @@
     .cy-topbar {
       background: #f4fafc;
       border-bottom: 1px dashed #b8dce4;
-      padding: 12px 14px 10px;
+      padding: 10px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 11.5px;
+      gap: 8px;
+      font-size: 11px;
       color: #4a6b75;
+    }
+    .cy-today {
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .cy-today span {
       color: #ff5e00;
       font-weight: 700;
     }
     .cy-bgm {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex: 0 1 178px;
       background: #ffffff;
-      border: 1px solid #cce3e8;
-      padding: 3px 8px;
-      border-radius: 10px;
+      border: 1px solid #b5d8e0;
+      padding: 3px 4px 3px 8px;
+      border-radius: 14px;
       font-size: 11px;
       color: #3a606e;
       font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .cy-bgm.playing {
+      border-color: #88c2d0;
+      box-shadow: 0 1px 4px rgba(92, 158, 173, 0.14);
+    }
+    .cy-bgm.muted {
+      background: #f0f5f7;
+      border-color: #d0dfe4;
+      color: #8aa0a8;
+    }
+    .bgm-note {
+      flex-shrink: 0;
+      font-size: 11px;
+      line-height: 1;
+      display: inline-block;
+      transition: opacity 0.2s ease;
+    }
+    .cy-bgm.playing .bgm-note {
+      animation: bgmNoteBounce 1.4s ease-in-out infinite;
+    }
+    .cy-bgm.muted .bgm-note {
+      opacity: 0.5;
+      filter: grayscale(0.6);
+    }
+    .bgm-marquee {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+    }
+    .bgm-marquee-track {
+      display: inline-flex;
+      width: max-content;
+      animation: bgmMarquee 9s linear infinite;
+      animation-play-state: paused;
+      will-change: transform;
+    }
+    .bgm-marquee-track span {
+      padding-right: 28px;
+      display: inline-block;
+    }
+    .cy-bgm.playing .bgm-marquee-track {
+      animation-play-state: running;
+    }
+    .bgm-mute-btn {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: #e6f4f8;
+      color: #2b6b7d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+    }
+    .bgm-mute-btn:active {
+      transform: scale(0.9);
+    }
+    .cy-bgm.muted .bgm-mute-btn {
+      background: #e2eaed;
+      color: #7d9299;
+    }
+    .bgm-mute-btn svg {
+      width: 13px;
+      height: 13px;
+      display: block;
+    }
+    .bgm-mute-btn .icon-sound-off {
+      display: none;
+    }
+    .cy-bgm.muted .bgm-mute-btn .icon-sound-on {
+      display: none;
+    }
+    .cy-bgm.muted .bgm-mute-btn .icon-sound-off {
+      display: block;
     }
 
     /* 상단 헤더 배너 */
@@ -1011,6 +1105,8 @@
       #invitation-wrapper { margin-top: 102px; }
       #invitation-card { padding: 6px; border-width: 8px; }
       .nurion-hanging { width: 130px; top: -98px; }
+      .cy-topbar { padding: 9px 10px; font-size: 10.5px; gap: 6px; }
+      .cy-bgm { flex-basis: 148px; font-size: 10.5px; padding: 2px 3px 2px 6px; }
       .card-header h1 { font-size: 20px; }
       .btn-sub-menu { font-size: 12px; padding: 10px 6px; }
       .booth-chip { font-size: 9.5px; padding: 4px 1px; }
@@ -1019,6 +1115,17 @@
     @keyframes pulse {
       0%, 100% { transform: scale(0.98); }
       50% { transform: scale(1.02); }
+    }
+
+    @keyframes bgmMarquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    @keyframes bgmNoteBounce {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      35% { transform: translateY(-1.5px) rotate(-8deg); }
+      70% { transform: translateY(0.5px) rotate(6deg); }
     }
   </style>
 </head>
@@ -1051,8 +1158,29 @@
         <!-- 싸이월드 미니홈피 상단 바 -->
         <div class="cy-topbar">
           <div class="cy-today">TODAY <span>1216</span> ｜ TOTAL 2026</div>
-          <div class="cy-bgm">🎵 응답하라 더 누림 - 누리온</div>
+          <div class="cy-bgm muted" id="cy-bgm" onclick="toggleBgm()" title="배경음악 음소거 / 재생">
+            <span class="bgm-note" aria-hidden="true">🎵</span>
+            <div class="bgm-marquee">
+              <div class="bgm-marquee-track">
+                <span>응답하라 더 누림 - 누리온</span>
+                <span aria-hidden="true">응답하라 더 누림 - 누리온</span>
+              </div>
+            </div>
+            <button type="button" class="bgm-mute-btn" id="bgm-mute-btn" aria-label="배경음악 켜기" aria-pressed="true" onclick="event.stopPropagation(); toggleBgm();">
+              <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+              <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon>
+                <line x1="23" y1="9" x2="17" y2="15"></line>
+                <line x1="17" y1="9" x2="23" y2="15"></line>
+              </svg>
+            </button>
+          </div>
         </div>
+        <audio id="bgm-audio" src="bgm.m4a" loop preload="metadata" playsinline></audio>
 
         <div class="card-header">
           <span class="badge">2026 YEAR-END NETWORKING</span>
@@ -1065,7 +1193,7 @@
             <span class="greeting-line">안녕하세요, 광주시 청년지원센터 입니다 :)</span>
             <div class="greeting-gap"></div>
             <span class="greeting-line">2026년 한 해를 마무리하며,</span>
-            <span class="greeting-line">우수 활동 후기 공유와 시상식, 다양한 이벤트를 함께하는</span>
+            <span class="greeting-line">우수 활동 후기 공유와 시상식을 비롯해 다양한 체험과 이벤트가 마련된</span>
             <span class="greeting-line">네트워킹 파티 <strong>&lt;응답하라 더 누림&gt;</strong>을 진행합니다.</span>
             <div class="greeting-gap"></div>
             <span class="greeting-line">올해는 작년보다 조금 더 간소하고 편안한 분위기로 준비했으며,</span>
@@ -1266,8 +1394,124 @@
   </div>
 
   <script>
+    // 0. BGM 재생 및 음소거 제어 (잔잔한 볼륨 + 마퀴 연동)
+    const BGM_TARGET_VOLUME = 0.22;
+    const bgmAudio = document.getElementById('bgm-audio');
+    const cyBgmEl = document.getElementById('cy-bgm');
+    const bgmMuteBtn = document.getElementById('bgm-mute-btn');
+    let isInvitationOpened = false;
+    let isUserMuted = false;
+    let wasPlayingBeforeHide = false;
+    let fadeTimer = null;
+
+    function clearFadeTimer() {
+      if (fadeTimer) {
+        clearInterval(fadeTimer);
+        fadeTimer = null;
+      }
+    }
+
+    function updateBgmUI(isPlaying) {
+      if (isPlaying) {
+        cyBgmEl.classList.add('playing');
+        cyBgmEl.classList.remove('muted');
+        bgmMuteBtn.setAttribute('aria-label', '배경음악 음소거');
+        bgmMuteBtn.setAttribute('aria-pressed', 'false');
+      } else {
+        cyBgmEl.classList.remove('playing');
+        cyBgmEl.classList.add('muted');
+        bgmMuteBtn.setAttribute('aria-label', '배경음악 켜기');
+        bgmMuteBtn.setAttribute('aria-pressed', 'true');
+      }
+    }
+
+    function fadeInBgm() {
+      clearFadeTimer();
+      let currentVol = 0.02;
+      bgmAudio.volume = currentVol;
+      fadeTimer = setInterval(() => {
+        if (bgmAudio.paused || bgmAudio.muted) {
+          clearFadeTimer();
+          return;
+        }
+        currentVol = Math.min(BGM_TARGET_VOLUME, currentVol + 0.02);
+        bgmAudio.volume = currentVol;
+        if (currentVol >= BGM_TARGET_VOLUME) {
+          clearFadeTimer();
+        }
+      }, 80);
+    }
+
+    function startBgm(withFade = true) {
+      bgmAudio.muted = false;
+      if (withFade) {
+        bgmAudio.volume = 0.02;
+      } else {
+        bgmAudio.volume = BGM_TARGET_VOLUME;
+      }
+
+      const playPromise = bgmAudio.play();
+      if (playPromise !== undefined) {
+        playPromise.then(() => {
+          if (isUserMuted || bgmAudio.paused) {
+            bgmAudio.pause();
+            updateBgmUI(false);
+            return;
+          }
+          updateBgmUI(true);
+          if (withFade) {
+            fadeInBgm();
+          }
+        }).catch(() => {
+          updateBgmUI(false);
+        });
+      }
+    }
+
+    function toggleBgm() {
+      if (!bgmAudio.paused && !bgmAudio.muted) {
+        isUserMuted = true;
+        clearFadeTimer();
+        bgmAudio.muted = true;
+        bgmAudio.pause();
+        updateBgmUI(false);
+      } else {
+        isUserMuted = false;
+        startBgm(false);
+      }
+    }
+
+    bgmAudio.addEventListener('playing', () => {
+      if (!bgmAudio.muted) updateBgmUI(true);
+    });
+    bgmAudio.addEventListener('pause', () => {
+      updateBgmUI(false);
+    });
+
+    // 다른 앱 전환 / 화면 잠금 시 자동 일시정지, 복귀 시 재개
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        wasPlayingBeforeHide = !bgmAudio.paused && !bgmAudio.muted;
+        if (wasPlayingBeforeHide) {
+          clearFadeTimer();
+          bgmAudio.pause();
+        }
+      } else if (wasPlayingBeforeHide && !isUserMuted) {
+        wasPlayingBeforeHide = false;
+        startBgm(false);
+      }
+    });
+
     // 1. 편지봉투 열기 로직
     function openInvitation() {
+      if (isInvitationOpened) return;
+      isInvitationOpened = true;
+
+      // 사용자 터치 이벤트 안에서 즉시 BGM 재생 (모바일 자동재생 정책 대응)
+      if (!isUserMuted) {
+        startBgm(true);
+      }
+
       const envelope = document.getElementById('envelope');
       const envelopeScreen = document.getElementById('envelope-screen');
       const wrapper = document.getElementById('invitation-wrapper');
