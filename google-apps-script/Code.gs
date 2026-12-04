@@ -1,12 +1,14 @@
 /**
  * 2026 네트워킹 파티 <응답하라 더 누림> 참석 여부 회신 수집 스크립트
+ * 기록 순서: [제출일시, 기관/단체명, 인원수, 참석 구분, 식사 여부]
  * 구글 스프레드시트: 확장 프로그램 > Apps Script 에 붙여넣고 웹 앱으로 배포하세요.
  */
 
 // 비워두면 스프레드시트의 첫 번째 시트에 자동 저장됩니다.
 // 특정 시트 탭에만 저장하려면 시트 이름을 입력하세요. (예: '참석회신')
 const SHEET_NAME = '';
-const HEADERS = ['제출일시', '기관명/단체', '참석 인원수', '식사 여부'];
+const HEADERS = ['제출일시', '기관/단체명', '인원수', '참석 구분', '식사 여부'];
+const ALLOWED_ATTENDANCE_TYPES = ['1부만 참석', '12부 모두 참석', '불참'];
 
 /**
  * 배포 상태 확인용 GET 엔드포인트 (브라우저에서 웹 앱 URL 접속 시 확인 가능)
@@ -19,7 +21,7 @@ function doGet() {
 }
 
 /**
- * 프론트엔드 fetch(POST) 요청을 받아 스프레드시트에 행을 추가합니다.
+ * 프론트엔드 fetch(POST) 요청을 받아 스프레드시트에 한 줄씩 자동 기록합니다.
  */
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -29,36 +31,49 @@ function doPost(e) {
 
     const data = parseRequestData(e);
     const organization = String(data.organization || '').trim();
-    const headcount = Number(data.headcount);
-    const meal = normalizeMealValue(data.meal);
+    const attendanceType = String(data.attendanceType || '').trim();
+    const isAbsent = attendanceType === '불참';
 
     if (!organization) {
       return createJsonResponse({
         result: 'error',
-        message: '기관명/단체를 입력해 주세요.'
+        message: '기관/단체명을 입력해 주세요.'
       });
     }
 
-    if (!Number.isInteger(headcount) || headcount < 1) {
+    if (ALLOWED_ATTENDANCE_TYPES.indexOf(attendanceType) === -1) {
       return createJsonResponse({
         result: 'error',
-        message: '참석 인원수는 1명 이상의 숫자여야 합니다.'
+        message: '참석 구분을 올바르게 선택해 주세요.'
       });
     }
+
+    const headcount = isAbsent ? 0 : Number(data.headcount);
+    if (!isAbsent && (!Number.isInteger(headcount) || headcount < 1)) {
+      return createJsonResponse({
+        result: 'error',
+        message: '인원수는 1명 이상의 숫자여야 합니다.'
+      });
+    }
+
+    const meal = isAbsent ? '미참석' : normalizeMealValue(data.meal);
 
     const sheet = getTargetSheet();
     ensureHeaderRow(sheet);
 
+    // 기록 시점의 한국 시간(KST) 기준 YYYY-MM-DD HH:mm:ss 자동 생성
     const submittedAt = Utilities.formatDate(
       new Date(),
       'Asia/Seoul',
       'yyyy-MM-dd HH:mm:ss'
     );
 
+    // [제출일시, 기관/단체명, 인원수, 참석 구분, 식사 여부] 순서로 기록
     sheet.appendRow([
       submittedAt,
       sanitizeCellValue(organization),
       headcount,
+      attendanceType,
       meal
     ]);
 
@@ -68,6 +83,7 @@ function doPost(e) {
         submittedAt: submittedAt,
         organization: organization,
         headcount: headcount,
+        attendanceType: attendanceType,
         meal: meal
       }
     });
@@ -139,8 +155,11 @@ function ensureHeaderRow(sheet) {
       .setFontColor('#1d3557')
       .setHorizontalAlignment('center');
     sheet.setFrozenRows(1);
-    sheet.setColumnWidths(1, 4, 160);
-    sheet.setColumnWidth(2, 240);
+    sheet.setColumnWidth(1, 165); // 제출일시
+    sheet.setColumnWidth(2, 220); // 기관/단체명
+    sheet.setColumnWidth(3, 90);  // 인원수
+    sheet.setColumnWidth(4, 130); // 참석 구분
+    sheet.setColumnWidth(5, 95);  // 식사 여부
   }
 }
 

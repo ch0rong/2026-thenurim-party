@@ -1176,11 +1176,62 @@
       background: #ffffff;
       box-shadow: 0 0 0 3px rgba(255, 123, 0, 0.14);
     }
+    .rsvp-input:disabled {
+      background: #eef4f6;
+      border-color: #d3e1e6;
+      color: #8ba0a8;
+      cursor: not-allowed;
+    }
+
+    /* 참석 구분 라디오 선택 그룹 */
+    .rsvp-radio-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .rsvp-radio-card {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 44px;
+      padding: 8px 6px;
+      border: 1.5px solid #b8dce4;
+      border-radius: 10px;
+      background: #f9fcfd;
+      color: #235363;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.25;
+      cursor: pointer;
+      user-select: none;
+      word-break: keep-all;
+      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .rsvp-radio-card.checked {
+      border-color: #ff7b00;
+      background: #fff9f2;
+      color: #c95600;
+      box-shadow: 0 2px 8px rgba(255, 123, 0, 0.14);
+    }
+    .rsvp-radio-input {
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      flex-shrink: 0;
+      accent-color: #ff7b00;
+      cursor: pointer;
+    }
 
     .rsvp-number-wrap {
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+    .rsvp-number-wrap.disabled .rsvp-unit {
+      color: #9cb0b8;
     }
 
     .rsvp-step-btn {
@@ -1198,11 +1249,17 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.15s ease, transform 0.12s ease;
+      transition: background 0.15s ease, transform 0.12s ease, opacity 0.15s ease;
     }
-    .rsvp-step-btn:active {
+    .rsvp-step-btn:active:not(:disabled) {
       transform: scale(0.95);
       background: #dff0f5;
+    }
+    .rsvp-step-btn:disabled {
+      background: #eef4f6;
+      border-color: #d3e1e6;
+      color: #9cb0b8;
+      cursor: not-allowed;
     }
 
     .rsvp-number-input-box {
@@ -1249,6 +1306,18 @@
       border-color: #ff7b00;
       background: #fff9f2;
       box-shadow: 0 2px 8px rgba(255, 123, 0, 0.12);
+    }
+    .rsvp-checkbox-card.disabled {
+      background: #eef4f6;
+      border-color: #d3e1e6;
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+    .rsvp-checkbox-card.disabled .rsvp-checkbox,
+    .rsvp-checkbox-card.disabled .rsvp-checkbox-title,
+    .rsvp-checkbox-card.disabled .rsvp-checkbox-desc {
+      cursor: not-allowed;
+      color: #8ba0a8;
     }
 
     .rsvp-checkbox {
@@ -1419,6 +1488,7 @@
       .booth-chip { font-size: 9.5px; padding: 4px 1px; }
       .rsvp-card { border-width: 5px; padding: 6px; }
       .rsvp-inner { padding: 15px 12px 14px; }
+      .rsvp-radio-card { font-size: 11.5px; padding: 7px 4px; gap: 4px; }
     }
 
     @keyframes pulse {
@@ -1720,13 +1790,16 @@
 
           <div class="rsvp-field">
             <label class="rsvp-label" for="rsvp-org">
-              기관명 / 단체 <span class="rsvp-required" aria-hidden="true">*</span>
+              기관/단체명 <span class="rsvp-required" aria-hidden="true">*</span>
             </label>
             <input
               type="text"
               id="rsvp-org"
               name="organization"
               class="rsvp-input"
+              lang="ko"
+              inputmode="text"
+              style="ime-mode: active;"
               placeholder="예) 광주시 청년지원센터"
               maxlength="100"
               autocomplete="organization"
@@ -1736,11 +1809,55 @@
           </div>
 
           <div class="rsvp-field">
+            <span class="rsvp-label">
+              참석 구분 <span class="rsvp-required" aria-hidden="true">*</span>
+            </span>
+            <div class="rsvp-radio-group" role="radiogroup" aria-label="참석 구분">
+              <label class="rsvp-radio-card" for="rsvp-att-part1">
+                <input
+                  type="radio"
+                  id="rsvp-att-part1"
+                  name="attendanceType"
+                  value="1부만 참석"
+                  class="rsvp-radio-input"
+                  onchange="handleAttendanceChange()"
+                  required
+                >
+                <span>1부만 참석</span>
+              </label>
+              <label class="rsvp-radio-card" for="rsvp-att-all">
+                <input
+                  type="radio"
+                  id="rsvp-att-all"
+                  name="attendanceType"
+                  value="12부 모두 참석"
+                  class="rsvp-radio-input"
+                  onchange="handleAttendanceChange()"
+                  required
+                >
+                <span>12부 모두 참석</span>
+              </label>
+              <label class="rsvp-radio-card" for="rsvp-att-absent">
+                <input
+                  type="radio"
+                  id="rsvp-att-absent"
+                  name="attendanceType"
+                  value="불참"
+                  class="rsvp-radio-input"
+                  onchange="handleAttendanceChange()"
+                  required
+                >
+                <span>불참</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="rsvp-field">
             <label class="rsvp-label" for="rsvp-count">
-              참석 인원수 <span class="rsvp-required" aria-hidden="true">*</span>
+              인원수 <span class="rsvp-required" id="rsvp-count-req" aria-hidden="true">*</span>
             </label>
-            <div class="rsvp-number-wrap">
-              <button type="button" class="rsvp-step-btn" onclick="adjustRsvpCount(-1)" aria-label="참석 인원수 감소">−</button>
+            <div class="rsvp-number-wrap" id="rsvp-number-wrap">
+              <button type="button" id="rsvp-count-dec" class="rsvp-step-btn" onclick="adjustRsvpCount(-1)" aria-label="인원수 감소">−</button>
               <div class="rsvp-number-input-box">
                 <input
                   type="number"
@@ -1753,12 +1870,13 @@
                   value="1"
                   inputmode="numeric"
                   pattern="[0-9]*"
-                  oninput="hideRsvpError()"
+                  onkeydown="blockInvalidNumberKeys(event)"
+                  oninput="filterRsvpCount(this)"
                   required
                 >
                 <span class="rsvp-unit">명</span>
               </div>
-              <button type="button" class="rsvp-step-btn" onclick="adjustRsvpCount(1)" aria-label="참석 인원수 증가">+</button>
+              <button type="button" id="rsvp-count-inc" class="rsvp-step-btn" onclick="adjustRsvpCount(1)" aria-label="인원수 증가">+</button>
             </div>
           </div>
 
@@ -1768,7 +1886,7 @@
               <input type="checkbox" id="rsvp-meal" name="meal" class="rsvp-checkbox" onchange="updateMealCardUI()">
               <span class="rsvp-checkbox-content">
                 <span class="rsvp-checkbox-title">식사(케이터링 만찬)에 참석합니다</span>
-                <span class="rsvp-checkbox-desc">석식 18:00~19:30 ｜ 더 누림 플랫폼 강의실</span>
+                <span class="rsvp-checkbox-desc">체크 시 '참석', 미체크 시 '미참석'으로 기록됩니다 (18:00~19:30)</span>
               </span>
             </label>
           </div>
@@ -2098,19 +2216,100 @@
     // 실제 URL은 별도 비공개 파일(config.js)의 window.APP_CONFIG.RSVP_SCRIPT_URL 에서 불러옵니다.
     const RSVP_SCRIPT_URL = (window.APP_CONFIG && window.APP_CONFIG.RSVP_SCRIPT_URL || '').trim();
     let isRsvpSubmitting = false;
+    let lastActiveHeadcount = 1;
+
+    function blockInvalidNumberKeys(event) {
+      if (['e', 'E', '+', '-', '.'].includes(event.key)) {
+        event.preventDefault();
+      }
+    }
+
+    function filterRsvpCount(inputEl) {
+      const cleaned = inputEl.value.replace(/[^0-9]/g, '');
+      if (inputEl.value !== cleaned) {
+        inputEl.value = cleaned;
+      }
+      if (cleaned && Number(cleaned) >= 1) {
+        lastActiveHeadcount = Math.min(999, Number(cleaned));
+      }
+      hideRsvpError();
+    }
 
     function adjustRsvpCount(delta) {
       const countInput = document.getElementById('rsvp-count');
+      if (countInput.disabled) return;
+
       const current = parseInt(countInput.value, 10);
       const next = Math.max(1, Math.min(999, (Number.isNaN(current) ? 1 : current) + delta));
       countInput.value = next;
+      lastActiveHeadcount = next;
+      hideRsvpError();
+    }
+
+    function getSelectedAttendanceType() {
+      const checked = document.querySelector('input[name="attendanceType"]:checked');
+      return checked ? checked.value : '';
+    }
+
+    function handleAttendanceChange() {
+      const attendanceType = getSelectedAttendanceType();
+      const isAbsent = attendanceType === '불참';
+
+      // 라디오 카드 선택 강조 UI 갱신
+      document.querySelectorAll('.rsvp-radio-card').forEach(card => {
+        const input = card.querySelector('input[name="attendanceType"]');
+        card.classList.toggle('checked', Boolean(input && input.checked));
+      });
+
+      const countInput = document.getElementById('rsvp-count');
+      const countDecBtn = document.getElementById('rsvp-count-dec');
+      const countIncBtn = document.getElementById('rsvp-count-inc');
+      const numberWrap = document.getElementById('rsvp-number-wrap');
+      const countReq = document.getElementById('rsvp-count-req');
+      const mealCheckbox = document.getElementById('rsvp-meal');
+      const mealCard = document.getElementById('rsvp-meal-card');
+
+      if (isAbsent) {
+        const prev = parseInt(countInput.value, 10);
+        if (!Number.isNaN(prev) && prev >= 1) {
+          lastActiveHeadcount = prev;
+        }
+        countInput.value = 0;
+        countInput.min = '0';
+        countInput.disabled = true;
+        countInput.required = false;
+        countDecBtn.disabled = true;
+        countIncBtn.disabled = true;
+        numberWrap.classList.add('disabled');
+        countReq.style.display = 'none';
+
+        mealCheckbox.checked = false;
+        mealCheckbox.disabled = true;
+        mealCard.classList.add('disabled');
+      } else {
+        countInput.disabled = false;
+        countInput.min = '1';
+        countInput.required = true;
+        if (!countInput.value || Number(countInput.value) < 1) {
+          countInput.value = lastActiveHeadcount || 1;
+        }
+        countDecBtn.disabled = false;
+        countIncBtn.disabled = false;
+        numberWrap.classList.remove('disabled');
+        countReq.style.display = '';
+
+        mealCheckbox.disabled = false;
+        mealCard.classList.remove('disabled');
+      }
+
+      updateMealCardUI();
       hideRsvpError();
     }
 
     function updateMealCardUI() {
       const mealCheckbox = document.getElementById('rsvp-meal');
       const mealCard = document.getElementById('rsvp-meal-card');
-      mealCard.classList.toggle('checked', mealCheckbox.checked);
+      mealCard.classList.toggle('checked', !mealCheckbox.disabled && mealCheckbox.checked);
     }
 
     function showRsvpError(message) {
@@ -2131,8 +2330,9 @@
       const submitBtn = document.getElementById('rsvp-submit-btn');
 
       form.reset();
+      lastActiveHeadcount = 1;
       document.getElementById('rsvp-count').value = 1;
-      updateMealCardUI();
+      handleAttendanceChange();
       hideRsvpError();
       form.style.display = 'block';
       successBox.classList.remove('show');
@@ -2157,13 +2357,14 @@
       return `${get('year')}-${get('month')}-${get('day')} ${get('hour')}:${get('minute')}:${get('second')}`;
     }
 
-    function renderRsvpSummary({ organization, headcount, meal }) {
+    function renderRsvpSummary({ organization, attendanceType, headcount, meal }) {
       const summaryEl = document.getElementById('rsvp-summary');
       summaryEl.innerHTML = '';
 
       const rows = [
-        ['기관명 / 단체', organization],
-        ['참석 인원수', `${headcount}명`],
+        ['기관/단체명', organization],
+        ['참석 구분', attendanceType],
+        ['인원수', `${headcount}명`],
         ['식사 여부', meal]
       ];
 
@@ -2196,23 +2397,30 @@
       const submitBtn = document.getElementById('rsvp-submit-btn');
 
       const organization = orgInput.value.trim();
+      const attendanceType = getSelectedAttendanceType();
+      const isAbsent = attendanceType === '불참';
       const rawCount = countInput.value.trim();
-      const headcount = Number(rawCount);
+      const headcount = isAbsent ? 0 : Number(rawCount);
 
       if (!organization) {
-        showRsvpError('기관명 / 단체를 입력해 주세요.');
+        showRsvpError('기관/단체명을 입력해 주세요.');
         orgInput.focus();
         return;
       }
 
-      if (!rawCount || !Number.isInteger(headcount) || headcount < 1) {
-        showRsvpError('참석 인원수는 1명 이상의 숫자로 입력해 주세요.');
+      if (!attendanceType) {
+        showRsvpError('참석 구분을 선택해 주세요.');
+        return;
+      }
+
+      if (!isAbsent && (!rawCount || !/^[0-9]+$/.test(rawCount) || !Number.isInteger(headcount) || headcount < 1)) {
+        showRsvpError('인원수는 1명 이상의 숫자로 입력해 주세요.');
         countInput.focus();
         return;
       }
 
       if (!RSVP_SCRIPT_URL || RSVP_SCRIPT_URL.includes('YOUR_DEPLOYMENT_ID')) {
-        showRsvpError('구글 스프레드시트 웹 앱 URL이 아직 설정되지 않았습니다. config.js 파일을 확인해 주세요.');
+        showRsvpError('구글 스프레드시트 웹 앱 URL이 아직 설정되지 않았습니다. config.js 또는 GitHub Secret을 확인해 주세요.');
         return;
       }
 
@@ -2220,7 +2428,8 @@
         submittedAt: formatKstTimestamp(new Date()),
         organization,
         headcount,
-        meal: mealCheckbox.checked ? '참석' : '미참석'
+        attendanceType,
+        meal: (!isAbsent && mealCheckbox.checked) ? '참석' : '미참석'
       };
 
       if (document.activeElement && typeof document.activeElement.blur === 'function') {
