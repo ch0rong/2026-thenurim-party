@@ -1373,6 +1373,17 @@
       margin-top: 16px;
     }
 
+    .rsvp-notice {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #d8eaf0;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #5c7a84;
+      text-align: center;
+      word-break: keep-all;
+    }
+
     .rsvp-btn {
       min-height: 46px;
       padding: 11px 14px;
@@ -1830,12 +1841,12 @@
                   type="radio"
                   id="rsvp-att-all"
                   name="attendanceType"
-                  value="12부 모두 참석"
+                  value="1·2부 모두 참석"
                   class="rsvp-radio-input"
                   onchange="handleAttendanceChange()"
                   required
                 >
-                <span>12부 모두 참석</span>
+                <span>1·2부 모두 참석</span>
               </label>
               <label class="rsvp-radio-card" for="rsvp-att-absent">
                 <input
@@ -1897,6 +1908,8 @@
             <button type="button" class="rsvp-btn rsvp-btn-cancel" onclick="closeModal('rsvp-modal')">닫기</button>
             <button type="submit" class="rsvp-btn rsvp-btn-submit" id="rsvp-submit-btn">회신하기</button>
           </div>
+
+          <p class="rsvp-notice">※ 기관 및 단체의 경우, 청년이 아니더라도 프로그램 체험이 가능합니다.</p>
         </form>
 
         <!-- 회신 완료 화면 -->

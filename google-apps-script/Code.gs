@@ -8,7 +8,7 @@
 // 특정 시트 탭에만 저장하려면 시트 이름을 입력하세요. (예: '참석회신')
 const SHEET_NAME = '';
 const HEADERS = ['제출일시', '기관/단체명', '인원수', '참석 구분', '식사 여부'];
-const ALLOWED_ATTENDANCE_TYPES = ['1부만 참석', '12부 모두 참석', '불참'];
+const ALLOWED_ATTENDANCE_TYPES = ['1부만 참석', '1·2부 모두 참석', '불참'];
 
 /**
  * 배포 상태 확인용 GET 엔드포인트 (브라우저에서 웹 앱 URL 접속 시 확인 가능)
@@ -31,7 +31,8 @@ function doPost(e) {
 
     const data = parseRequestData(e);
     const organization = String(data.organization || '').trim();
-    const attendanceType = String(data.attendanceType || '').trim();
+    const rawAttendance = String(data.attendanceType || '').trim();
+    const attendanceType = rawAttendance === '12부 모두 참석' ? '1·2부 모두 참석' : rawAttendance;
     const isAbsent = attendanceType === '불참';
 
     if (!organization) {
