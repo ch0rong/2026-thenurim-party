@@ -1,0 +1,68 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare static site files
+        run: |
+          mkdir -p _site
+          shopt -s dotglob
+          for item in *; do
+            case "$item" in
+              _site|.git|.github|.gitignore|google-apps-script|config.example.js|config.js)
+                continue
+                ;;
+              *)
+                cp -r "$item" _site/
+                ;;
+            esac
+          done
+          touch _site/.nojekyll
+
+      - name: Generate config.js from Repository Secret
+        env:
+          RSVP_SCRIPT_URL: ${{ secrets.RSVP_SCRIPT_URL }}
+        run: |
+          if [ -z "$RSVP_SCRIPT_URL" ]; then
+            echo "::warning::RSVP_SCRIPT_URL 시크릿이 설정되지 않았습니다. Settings > Secrets and variables > Actions 에서 RSVP_SCRIPT_URL을 등록한 뒤 워크플로우를 다시 실행해 주세요."
+          fi
+          node -e '
+            const fs = require("fs");
+            const url = (process.env.RSVP_SCRIPT_URL || "").trim();
+            const content = `window.APP_CONFIG = {\n  RSVP_SCRIPT_URL: ${JSON.stringify(url)}\n};\n`;
+            fs.writeFileSync("_site/config.js", content, "utf8");
+          '
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

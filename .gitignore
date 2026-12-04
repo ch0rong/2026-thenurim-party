@@ -1,0 +1,7 @@
+# 실제 설정 파일 (웹 앱 URL 등 민감 정보는 오픈소스 저장소에서 제외)
+config.js
+.env
+.env.local
+
+# GitHub Pages 빌드 임시 폴더
+_site/
